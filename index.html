@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F5F2EB" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Marginalia — Читалка</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf_viewer.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Desktop / Tablet Left Sidebar -->
+    <aside class="sidebar" aria-label="Навигация">
+      <button class="brand-mark" id="brand-btn" title="Marginalia — Полка">
+        <span class="brand-mono">M</span>
+        <img src="icons/icon-192.png" alt="Marginalia" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()" />
+      </button>
+
+      <nav class="sidebar-nav">
+        <button class="nav-btn active" data-view="library" title="Библиотека">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+          <span>Полка</span>
+        </button>
+
+        <button class="nav-btn" data-view="reader" title="Чтение">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+          </svg>
+          <span>Чтение</span>
+        </button>
+
+        <button class="nav-btn" data-view="bookmarks" title="Закладки и заметки">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span>Заметки</span>
+          <span class="nav-badge hidden" id="sidebar-queue-badge">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <button class="nav-btn" data-view="settings" title="Настройки Google Документа">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>Настр.</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <!-- ================= VIEW: LIBRARY ================= -->
+      <section class="view active" id="view-library">
+        <header class="teal-header">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="search" id="library-search" placeholder="Поиск по библиотеке..." autocomplete="off" />
+          </div>
+          <label class="btn btn-orange add-file-btn" for="file-input">
+            <span>+ Добавить книгу</span>
+            <input type="file" id="file-input" accept=".pdf,.epub,.fb2,.txt" multiple hidden />
+          </label>
+        </header>
+
+        <div class="library-layout">
+          <div class="library-main">
+            <div class="filter-bar">
+              <div class="filter-pills" id="format-filters">
+                <button class="pill active" data-format="all">Все</button>
+                <button class="pill" data-format="pdf">PDF</button>
+                <button class="pill" data-format="epub">EPUB</button>
+                <button class="pill" data-format="fb2">FB2</button>
+                <button class="pill" data-format="txt">TXT</button>
+              </div>
+              <span class="library-count" id="library-count">0 файлов</span>
+            </div>
+
+            <div class="drop-overlay hidden" id="drop-overlay">
+              <div class="drop-overlay-box">Отпусти файлы PDF / EPUB / FB2 / TXT, чтобы добавить на полку</div>
+            </div>
+
+            <div class="books-grid" id="books-grid"></div>
+
+            <div class="empty-state hidden" id="library-empty">
+              <div class="empty-box">
+                <h2>Полка пока пуста</h2>
+                <p>Добавь PDF, EPUB, FB2 или TXT — файлы сохраняются локально на этом устройстве и доступны без интернета.</p>
+                <label class="btn btn-orange" for="file-input">+ Выбрать файлы</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Desktop Right Book Inspector Panel -->
+          <aside class="library-inspector" id="library-inspector">
+            <div class="inspector-placeholder" id="inspector-placeholder">
+              <div class="inspector-brand">MARGINALIA</div>
+              <p>Выбери книгу на полке, чтобы посмотреть детали, отредактировать короткое имя для цитирования или открыть её.</p>
+              <div class="inspector-status" id="inspector-doc-status"></div>
+            </div>
+
+            <div class="inspector-content hidden" id="inspector-content">
+              <div class="inspector-top">
+                <div class="inspector-cover" id="insp-cover"></div>
+                <div class="inspector-meta">
+                  <span class="format-tag" id="insp-format">PDF</span>
+                  <h2 id="insp-title">Название</h2>
+                  <p class="insp-author" id="insp-author"></p>
+                </div>
+              </div>
+
+              <button class="btn btn-orange btn-block" id="insp-open-btn">Читать</button>
+
+              <div class="inspector-actions">
+                <button class="btn btn-paper" id="insp-edit-btn">Имя для цитат</button>
+                <button class="btn btn-paper btn-danger" id="insp-delete-btn">Удалить</button>
+              </div>
+
+              <dl class="inspector-specs">
+                <div><dt>Цитируется как</dt><dd id="insp-citation">—</dd></div>
+                <div><dt>Прогресс</dt><dd id="insp-progress">0%</dd></div>
+                <div><dt>Размер</dt><dd id="insp-size">—</dd></div>
+                <div><dt>Добавлено</dt><dd id="insp-added">—</dd></div>
+              </dl>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= VIEW: READER ================= -->
+      <section class="view" id="view-reader">
+        <div class="empty-state hidden" id="reader-empty">
+          <div class="empty-box">
+            <h2>Книга не открыта</h2>
+            <p>Выбери документ на полке или добавь новый файл.</p>
+            <button class="btn btn-orange" id="reader-go-library">Перейти на полку</button>
+          </div>
+        </div>
+
+        <div class="reader-container hidden" id="reader-container">
+          <!-- Top Reader Header -->
+          <header class="reader-header">
+            <div class="reader-header-left">
+              <button class="icon-square-btn" id="reader-back-btn" title="На полку">←</button>
+              <div class="reader-title-block">
+                <span class="reader-book-title" id="reader-book-title">Название книги</span>
+                <button class="citation-pill" id="reader-edit-citation-btn" title="Изменить название для цитат">
+                  <span id="reader-citation-label">Книга</span> ✎
+                </button>
+              </div>
+            </div>
+
+            <!-- Mobile compact tool icons -->
+            <div class="reader-mobile-tools">
+              <button class="icon-square-btn" id="mob-typo-btn" title="Шрифт и вид">T</button>
+              <button class="icon-square-btn" id="mob-search-btn" title="Поиск">⌕</button>
+              <button class="icon-square-btn" id="mob-toc-btn" title="Оглавление">≡</button>
+              <button class="icon-square-btn" id="mob-bookmark-btn" title="Закладка">⚑</button>
+            </div>
+          </header>
+
+          <!-- Main Spread Area + Desktop Right Tools Rail -->
+          <div class="reader-workspace">
+            <div class="reader-stage-wrap" id="reader-stage-wrap">
+              <button class="stage-nav-btn stage-prev" id="stage-prev-btn" aria-label="Предыдущая страница">‹</button>
+
+              <div class="spread-frame" id="spread-frame">
+                <!-- Loading indicator -->
+                <div class="reader-loading hidden" id="reader-loading">Загрузка документа...</div>
+
+                <!-- PDF Stage -->
+                <div class="stage-layer hidden" id="pdf-stage">
+                  <div class="pdf-spread" id="pdf-spread"></div>
+                </div>
+
+                <!-- EPUB Stage -->
+                <div class="stage-layer hidden" id="epub-stage">
+                  <div class="epub-viewer" id="epub-viewer"></div>
+                  <div class="center-spine-line" id="epub-spine-line"></div>
+                </div>
+
+                <!-- FB2 / TXT Paginated Stage -->
+                <div class="stage-layer hidden" id="flow-stage">
+                  <div class="flow-clip" id="flow-clip">
+                    <div class="flow-content" id="flow-content"></div>
+                  </div>
+                  <div class="center-spine-line" id="flow-spine-line"></div>
+                  <div class="flow-page-numbers" id="flow-page-numbers">
+                    <span id="flow-num-left"></span>
+                    <span id="flow-num-right"></span>
+                  </div>
+                </div>
+              </div>
+
+              <button class="stage-nav-btn stage-next" id="stage-next-btn" aria-label="Следующая страница">›</button>
+            </div>
+
+            <!-- Desktop Right Floating/Docked Square Buttons (Reference 4 style) -->
+            <div class="reader-tools-rail">
+              <button class="tool-square-btn" id="tool-toc-btn" title="Оглавление">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/>
+                </svg>
+              </button>
+              <button class="tool-square-btn" id="tool-search-btn" title="Поиск по книге">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+              </button>
+              <button class="tool-square-btn" id="tool-bookmark-btn" title="Поставить / убрать закладку">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+                </svg>
+              </button>
+              <button class="tool-square-btn" id="tool-cover-btn" title="Обложка отдельно (1-я страница одна)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3" y="4" width="18" height="16"/><line x1="12" y1="4" x2="12" y2="20"/>
+                </svg>
+              </button>
+              <button class="tool-square-btn tool-typo" id="tool-typo-btn" title="Размер шрифта / Вид">T</button>
+            </div>
+
+            <!-- Boxy Teal Typography / Display Popover (Reference 1 style, in #6bc4ab) -->
+            <div class="typo-popover hidden" id="typo-popover">
+              <div class="typo-header">
+                <span id="typo-title">Текст и вид</span>
+                <button class="close-x" id="typo-close-btn">×</button>
+              </div>
+              <div class="typo-body" id="typo-reflow-controls">
+                <div class="typo-row">
+                  <label>Размер шрифта (на этом устройстве)</label>
+                  <div class="stepper">
+                    <button class="step-btn" id="font-dec-btn">−</button>
+                    <span class="step-val" id="font-size-val">15 px</span>
+                    <button class="step-btn" id="font-inc-btn">+</button>
+                  </div>
+                </div>
+                <div class="typo-row">
+                  <label>Выравнивание</label>
+                  <div class="seg-group">
+                    <button class="seg-btn" id="align-left-btn" data-align="left">По левому</button>
+                    <button class="seg-btn" id="align-justify-btn" data-align="justify">По ширине</button>
+                  </div>
+                </div>
+              </div>
+              <div class="typo-body hidden" id="typo-pdf-controls">
+                <p class="typo-note">PDF имеет фиксированную вёрстку — здесь регулируется масштаб страницы и режим разворота.</p>
+                <div class="typo-row">
+                  <label>Масштаб PDF</label>
+                  <div class="stepper">
+                    <button class="step-btn" id="pdf-zoom-dec">−</button>
+                    <span class="step-val" id="pdf-zoom-val">100%</span>
+                    <button class="step-btn" id="pdf-zoom-inc">+</button>
+                  </div>
+                </div>
+                <label class="checkbox-row">
+                  <input type="checkbox" id="pdf-cover-checkbox" checked />
+                  <span>Обложка отдельно (1-я стр. одна)</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Side Drawer for TOC & Search -->
+            <aside class="reader-drawer hidden" id="reader-drawer">
+              <div class="drawer-header">
+                <div class="drawer-tabs">
+                  <button class="drawer-tab active" data-drawer="toc">Оглавление</button>
+                  <button class="drawer-tab" data-drawer="search">Поиск</button>
+                </div>
+                <button class="close-x" id="drawer-close-btn">×</button>
+              </div>
+
+              <div class="drawer-pane" id="drawer-pane-toc">
+                <ul class="toc-list" id="toc-list"></ul>
+              </div>
+
+              <div class="drawer-pane hidden" id="drawer-pane-search">
+                <form class="drawer-search-form" id="book-search-form">
+                  <input type="search" id="book-search-input" placeholder="Слово или фраза..." autocomplete="off" />
+                  <button type="submit" class="btn btn-orange">Найти</button>
+                </form>
+                <div class="search-status" id="book-search-status"></div>
+                <ul class="search-results-list" id="book-search-results"></ul>
+              </div>
+            </aside>
+          </div>
+
+          <!-- Bottom Orange Progress & Note Bar (Reference 1 & 4 style) -->
+          <footer class="reader-bottom-bar">
+            <div class="bar-nav">
+              <button class="bar-arrow-btn" id="bar-prev-btn" title="Назад">‹</button>
+              <span class="bar-location" id="bar-location">1 / 1</span>
+              <button class="bar-arrow-btn" id="bar-next-btn" title="Вперёд">›</button>
+            </div>
+
+            <div class="bar-slider-wrap">
+              <input type="range" id="reader-progress-slider" min="0" max="100" value="0" />
+            </div>
+
+            <button class="btn-note-trigger" id="open-note-btn" title="Сделать заметку в Google Документ (N)">
+              <span>+ Заметка</span>
+              <span class="btn-queue-pill hidden" id="bar-queue-badge">0</span>
+            </button>
+          </footer>
+        </div>
+      </section>
+
+      <!-- ================= VIEW: BOOKMARKS & NOTES ================= -->
+      <section class="view" id="view-bookmarks">
+        <header class="teal-header">
+          <h1 class="view-heading">Закладки и заметки</h1>
+          <button class="btn btn-paper hidden" id="sync-queue-top-btn">Отправить очередь (<span id="sync-queue-count">0</span>)</button>
+        </header>
+
+        <div class="subview-body">
+          <div class="filter-bar">
+            <div class="filter-pills" id="saved-tabs">
+              <button class="pill active" data-tab="bookmarks">Закладки</button>
+              <button class="pill" data-tab="notes">Журнал заметок</button>
+            </div>
+          </div>
+
+          <div id="saved-bookmarks-pane">
+            <div class="saved-list" id="bookmarks-list"></div>
+          </div>
+
+          <div id="saved-notes-pane" class="hidden">
+            <div class="saved-list" id="notes-log-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW: SETTINGS ================= -->
+      <section class="view" id="view-settings">
+        <header class="teal-header">
+          <h1 class="view-heading">Настройки</h1>
+        </header>
+
+        <div class="settings-body">
+          <div class="settings-card">
+            <h2>Мост к Google Документу</h2>
+            <p class="muted-text">Вставь ссылку из Google Apps Script и свой пароль (`SECRET_KEY`), которые мы настроили на первом этапе. Данные хранятся только локально в этом браузере.</p>
+
+            <form id="settings-form" class="form-stack">
+              <div class="field">
+                <label for="setting-script-url">Web App URL (Apps Script)</label>
+                <input type="url" id="setting-script-url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
+              </div>
+
+              <div class="field">
+                <label for="setting-secret-key">Секретный ключ (SECRET_KEY)</label>
+                <div class="password-row">
+                  <input type="password" id="setting-secret-key" placeholder="Твой пароль из скрипта" autocomplete="off" />
+                  <button type="button" class="btn btn-paper" id="toggle-secret-btn">Показать</button>
+                </div>
+              </div>
+
+              <div class="btn-row">
+                <button type="submit" class="btn btn-orange">Сохранить</button>
+                <button type="button" class="btn btn-paper" id="test-connection-btn">Проверить связь</button>
+                <button type="button" class="btn btn-paper" id="send-test-note-btn">Тестовая заметка</button>
+              </div>
+              <div class="status-line" id="settings-test-status"></div>
+            </form>
+          </div>
+
+          <div class="settings-card">
+            <h2>Офлайн-очередь заметок</h2>
+            <p class="muted-text" id="queue-status-text">Очередь пуста — все заметки отправлены.</p>
+            <div class="btn-row">
+              <button type="button" class="btn btn-paper" id="settings-sync-btn">Отправить очередь сейчас</button>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h2>Это устройство</h2>
+            <dl class="inspector-specs">
+              <div><dt>Шрифт</dt><dd>IBM Plex Mono</dd></div>
+              <div><dt>Размер шрифта (EPUB/FB2/TXT)</dt><dd id="settings-font-size">15 px</dd></div>
+              <div><dt>Книг в локальной базе</dt><dd id="settings-books-count">0</dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation (Hidden while reading) -->
+    <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Мобильная навигация">
+      <button class="mob-nav-btn active" data-view="library">Полка</button>
+      <button class="mob-nav-btn" data-view="reader">Чтение</button>
+      <button class="mob-nav-btn" data-view="bookmarks">Заметки</button>
+      <button class="mob-nav-btn" data-view="settings">Настр.</button>
+    </nav>
+  </div>
+
+  <!-- ================= MODAL: NEW NOTE ================= -->
+  <div class="modal-backdrop hidden" id="modal-note">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-note-title">
+      <div class="modal-header">
+        <h2 id="modal-note-title">Заметка в Google Документ</h2>
+        <button class="close-x" id="modal-note-close">×</button>
+      </div>
+      <form id="note-form" class="modal-body form-stack">
+        <div class="warning-banner hidden" id="note-unconfigured-warn">
+          Ссылка на Google Документ не настроена — заметка сохранится в локальную очередь, а потом её можно будет отправить одним кликом.
+          <button type="button" class="link-btn" id="note-goto-settings">Настроить</button>
+        </div>
+
+        <div class="field">
+          <label for="note-quote">Цитата (можно оставить пустой)</label>
+          <textarea id="note-quote" rows="3" placeholder="Выделенный фрагмент текста..."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="note-comment">Твой комментарий</label>
+          <textarea id="note-comment" rows="3" placeholder="Мысль, тезис или пометка для диплома..."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="note-source">Источник (в скобках)</label>
+          <input type="text" id="note-source" placeholder="Книга X, стр. Y" />
+        </div>
+
+        <div class="note-preview-box">
+          <span class="preview-label">Так появится в документе:</span>
+          <p id="note-preview-text">—</p>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-paper" id="modal-note-cancel">Отмена</button>
+          <button type="submit" class="btn btn-orange" id="modal-note-submit">Отправить в документ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: EDIT BOOK CITATION ================= -->
+  <div class="modal-backdrop hidden" id="modal-citation">
+    <div class="modal-box modal-sm" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2>Данные книги и цитирование</h2>
+        <button class="close-x" id="modal-citation-close">×</button>
+      </div>
+      <form id="citation-form" class="modal-body form-stack">
+        <div class="field">
+          <label for="edit-book-title">Название на полке</label>
+          <input type="text" id="edit-book-title" required />
+        </div>
+        <div class="field">
+          <label for="edit-book-author">Автор</label>
+          <input type="text" id="edit-book-author" />
+        </div>
+        <div class="field">
+          <label for="edit-book-citation">Короткое имя для цитат — например: Пропп, Морфология</label>
+          <input type="text" id="edit-book-citation" required />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-paper" id="modal-citation-cancel">Отмена</button>
+          <button type="submit" class="btn btn-orange">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Libraries (cached offline by Service Worker) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/epubjs@0.3.93/dist/epub.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

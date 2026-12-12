@@ -1,0 +1,25 @@
+{
+  "name": "Marginalia — Читалка для диплома",
+  "short_name": "Marginalia",
+  "description": "Локальная читалка PDF, EPUB, FB2 и TXT с отправкой заметок и цитат в Google Документ",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F5F2EB",
+  "theme_color": "#F5F2EB",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
